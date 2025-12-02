@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ingat Uang</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Georgia,Times, serif;
+        background: #fdf3f7;
+        padding-bottom: 80px;
+    }
+
+    .top {
+        text-align: center;
+        padding: 20px 0 10px;
+        color: #444;
+    }
+
+    .month-selector {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 15px;
+        font-size: 18px;
+        color: #444;
+        margin-bottom: 10px;
+    }
+
+    .arrow {
+        font-size: 22px;
+        cursor: pointer;
+        padding: 5px 10px;
+    }
+
+    .summary {
+        display: flex;
+        justify-content: space-around;
+        background: white;
+        margin: 0 15px;
+        border-radius: 15px;
+        padding: 15px 0;
+        box-shadow: 0 2px 7px rgba(0,0,0,0.08);
+    }
+
+    .sum-item {
+        text-align: center;
+    }
+
+    .sum-item .label {
+        font-size: 13px;
+        color: #777;
+    }
+
+    .sum-item .value {
+        font-size: 20px;
+        margin-top: 5px;
+    }
+
+    .tx-title {
+        margin: 20px 0 10px;
+        font-size: 15px;
+        padding-left: 20px;
+        color: #444;
+    }
+
+    .tx-box {
+        background: white;
+        margin: 0 15px;
+        border-radius: 12px;
+        padding: 10px 15px;
+        box-shadow: 0 2px 7px rgba(0,0,0,0.08);
+    }
+
+    .tx-item {
+        display: flex;
+        justify-content: space-between;
+        border-bottom: 1px solid #eee;
+        padding: 12px 0;
+    }
+
+    .tx-item:last-child {
+        border-bottom: none;
+    }
+
+    .tx-left {
+        display: flex;
+        gap: 10px;
+    }
+
+    .tx-icon {
+        font-size: 25px;
+        padding-top: 3px;
+    }
+
+    .tx-name {
+        font-weight: bold;
+        color: #444;
+    }
+
+    .tx-new {
+        color: #2a89ff;
+        font-size: 12px;
+        margin-left: 8px;
+    }
+
+    .tx-sub {
+        font-size: 12px;
+        color: #777;
+    }
+
+    .tx-amount {
+        color: #ff3b30;
+        font-weight: bold;
+    }
+
+    /* Bottom nav */
+    .bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background: white;
+        border-top: 1px solid #ddd;
+        display: flex;
+        justify-content: space-around;
+        padding: 12px 0;
+    }
+
+    .nav-btn {
+        text-align: center;
+        font-size: 13px;
+        color: #444;
+    }
+
+    .nav-btn span {
+        font-size: 22px;
+        display: block;
+    }
+
+    /* Modal */
+    #modal {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.4);
+        display: none;
+        justify-content: center;
+        align-items: center;
+    }
+
+    #modal-content {
+        background: white;
+        padding: 20px;
+        width: 90%;
+        max-width: 400px;
+        border-radius: 12px;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 10px;
+        margin: 8px 0;
+        border-radius: 10px;
+        border: 1px solid #ccc;
+    }
+
+    .btn-save {
+        width: 100%;
+        background: #4CAF50;
+        color: white;
+        padding: 10px;
+        font-size: 16px;
+        border: none;
+        border-radius: 10px;
+        margin-top: 8px;
+    }
+</style>
+</head>
+<body>
+
+<div class="top">
+    <div class="month-selector">
+        <div class="arrow" onclick="prevMonth()">‹</div>
+        <div id="monthLabel">Desember 2025</div>
+        <div class="arrow" onclick="nextMonth()">›</div>
+    </div>
+</div>
+
+<div class="summary">
+    <div class="sum-item">
+        <div class="label">Saldo</div>
+        <div class="value" id="saldo">Rp 0</div>
+    </div>
+    <div class="sum-item">
+        <div class="label">Pemasukan</div>
+        <div class="value" style="color:green;" id="income">Rp 0</div>
+    </div>
+    <div class="sum-item">
+        <div class="label">Pengeluaran</div>
+        <div class="value" style="color:red;" id="expense">Rp 0</div>
+    </div>
+</div>
+
+<div class="tx-title">Transaksi Terbaru</div>
+<div class="tx-box" id="txList">
+    <div style="text-align:center; color:#777; padding:20px 0;">Belum ada transaksi</div>
+</div>
+
+<div class="bottom-nav">
+    <div class="nav-btn">
+        <span>🏠</span>
+        Home
+    </div>
+    <div class="nav-btn" onclick="openModal()">
+        <span>➕</span>
+        Tambah
+    </div>
+    <div class="nav-btn">
+        <span>👤</span>
+        Profil
+    </div>
+</div>
+
+<!-- Modal Tambah -->
+<div id="modal">
+    <div id="modal-content">
+        <h3>Tambah Transaksi</h3>
+        <input id="title" placeholder="Nama transaksi">
+        <input id="amount" type="number" placeholder="Nominal">
+        <select id="type">
+            <option value="out">Pengeluaran</option>
+            <option value="in">Pemasukan</option>
+        </select>
+        <select id="category">
+            <option value="Makanan & Minuman">Makanan & Minuman</option>
+            <option value="Transport">Transport</option>
+            <option value="Belanja">Belanja</option>
+            <option value="Lainnya">Lainnya</option>
+        </select>
+        <button class="btn-save" onclick="addTx()">Simpan</button>
+    </div>
+</div>
+
+<script>
+let current = new Date();
+let transactions = JSON.parse(localStorage.getItem("tx") || "[]");
+
+function formatMonth(date) {
+    const months = ["Januari","Februari","Maret","April","Mei","Juni","Juli",
+    "Agustus","September","Oktober","November","Desember"];
+    return months[date.getMonth()] + " " + date.getFullYear();
+}
+
+function updateHeader() {
+    document.getElementById("monthLabel").innerText = formatMonth(current);
+}
+
+function prevMonth() {
+    current.setMonth(current.getMonth() - 1);
+    render();
+}
+
+function nextMonth() {
+    current.setMonth(current.getMonth() + 1);
+    render();
+}
+
+function openModal() {
+    document.getElementById("modal").style.display = "flex";
+}
+
+function addTx() {
+    const t = {
+        title: document.getElementById("title").value,
+        amount: Number(document.getElementById("amount").value),
+        type: document.getElementById("type").value,
+        category: document.getElementById("category").value,
+        date: new Date().toISOString()
+    };
+
+    if (!t.title || !t.amount) return alert("Lengkapi data!");
+
+    transactions.push(t);
+    localStorage.setItem("tx", JSON.stringify(transactions));
+
+    document.getElementById("modal").style.display = "none";
+    render();
+}
+
+function iconFor(category) {
+    if (category.includes("Makanan")) return "🍔";
+    if (category.includes("Transport")) return "🚌";
+    if (category.includes("Belanja")) return "🛍️";
+    return "⭐";
+}
+
+function render() {
+    updateHeader();
+
+    const txList = document.getElementById("txList");
+    const monthKey = current.toISOString().slice(0, 7); // yyyy-mm
+
+    const filtered = transactions.filter(t => t.date.startsWith(monthKey));
+
+    if (filtered.length === 0) {
+        txList.innerHTML = `<div style="text-align:center; padding:20px; color:#777;">
+            Belum ada transaksi
+        </div>`;
+    } else {
+        txList.innerHTML = filtered.map(t => `
+            <div class="tx-item">
+                <div class="tx-left">
+                    <div class="tx-icon">${iconFor(t.category)}</div>
+                    <div>
+                        <div class="tx-name">${t.title} <span class="tx-new">Baru</span></div>
+                        <div class="tx-sub">Sen, 1 • ${t.category}</div>
+                    </div>
+                </div>
+                <div class="tx-amount">${t.type === "out" ? "-" : "+"}Rp ${t.amount.toLocaleString("id-ID")}</div>
+            </div>
+        `).join("");
+    }
+
+    // Summary
+    const income = filtered.filter(t => t.type === "in")
+                           .reduce((a,b) => a + b.amount, 0);
+
+    const expense = filtered.filter(t => t.type === "out")
+                            .reduce((a,b) => a + b.amount, 0);
+
+    document.getElementById("income").innerText = "Rp " + income.toLocaleString("id-ID");
+    document.getElementById("expense").innerText = "Rp " + expense.toLocaleString("id-ID");
+    document.getElementById("saldo").innerText = "Rp " + (income - expense).toLocaleString("id-ID");
+}
+
+render();
+</script>
+
+</body>
+</html>
+
